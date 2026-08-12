@@ -2,411 +2,432 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0,user-scalable=no">
-<title>三合一联机桌游 WebRTC</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>联机桌游合集</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
-body{background:#111;height:100vh;overflow:hidden;color:#fff}
-.container{max-width:900px;margin:0 auto;padding:10px;height:100vh;display:flex;flex-direction:column}
-.top-bar{display:flex;gap:10px;padding:8px;background:#222;border-radius:8px;margin-bottom:10px;flex-wrap:wrap}
-input,button{padding:8px 12px;border:none;border-radius:6px;font-size:14px}
-input{flex:1;min-width:160px;color:#000}
-.btn{background:#ffb100;color:#000;font-weight:bold;cursor:pointer}
-.btn-danger{background:#ff4757;color:#fff}
-.btn-green{background:#2ed573;color:#000}
-.btn-blue{background:#3498db;color:#fff}
-.room-info{padding:6px 10px;background:#222;border-radius:6px;margin:8px 0}
-.tab-box{display:flex;gap:6px;margin-bottom:10px}
-.tab{padding:8px 14px;background:#333;border-radius:6px;cursor:pointer}
-.tab.active{background:#ffb100;color:#000}
-.game-panel{flex:1;border:2px solid #333;border-radius:12px;position:relative;padding:10px;display:none}
-.game-panel.show{display:flex;flex-direction:column}
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+body{background:linear-gradient(145deg,#f0f4fc,#e6edf9);height:100vh;overflow:hidden;color:#232946}
+.wrap{max-width:980px;margin:0 auto;padding:16px;height:100vh;display:flex;flex-direction:column}
 
-/* 斗地主样式 */
-.opponent-area{height:120px;border-bottom:1px solid #444;padding:10px;display:flex;align-items:center;gap:4px;overflow-x:auto}
-.my-area{flex:1;padding:10px;display:flex;align-items:flex-end;gap:4px;overflow-x:auto}
-.card{width:55px;height:80px;background:#fff;color:#000;border-radius:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:bold;flex-shrink:0;border:1px solid #999;cursor:pointer;user-select:none}
-.card.red{color:#e53935}
-.card.black{color:#000}
-.card.selected{transform:translateY(-12px);box-shadow:0 6px 10px #0005}
-.card-back{background:#22577a;color:#fff}
+/*顶部栏*/
+.top-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 18px;background:#fff;border-radius:20px;box-shadow:0 4px 16px #00000006;margin-bottom:14px}
+.top-bar input,select{padding:10px 14px;border:1px solid #d8e0f0;border-radius:12px;font-size:15px;outline:none;background:#fbfcff}
+.top-bar input{flex:1;min-width:170px}
+.btn{padding:10px 18px;border:none;border-radius:12px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-purple{background:#6366f1;color:#fff}
+.btn-purple:hover{box-shadow:0 5px 15px rgba(99,102,241,.3)}
+.btn-gray{background:#e2e8f0;color:#334155}
+.btn-green{background:#22c55e;color:#fff}
+.btn-red{background:#ef4444;color:#fff}
+.room-status{padding:12px 16px;background:#fff;border-radius:14px;margin-bottom:14px;font-size:14px;color:#475569}
 
-/* 飞行棋样式 */
-.chess-board{flex:1;background:#0a301a;border-radius:8px;padding:10px;position:relative}
-.chess-point{width:36px;height:36px;border-radius:50%;position:absolute;display:grid;place-items:center;font-weight:bold}
-.p1{background:#e74c3c}
-.p2{background:#3498db}
-.dice-box{text-align:center;font-size:30px;padding:10px}
+/*标签栏*/
+.tab-bar{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;text-align:center;padding:12px;background:#fff;border-radius:14px;cursor:pointer;color:#64748b;font-weight:500;transition:.2s}
+.tab.active{background:#6366f1;color:#fff}
 
-/* 骗子酒馆卡牌样式 */
-.pub-table{flex:1;background:#3a2413;border-radius:8px;padding:10px}
-.hand-wrap{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
-.pub-card{width:48px;height:70px;background:#fff;color:#000;border-radius:6px;text-align:center;padding-top:8px;font-weight:bold}
-.pub-card-back{background:#444;color:#fff}
+/*游戏面板*/
+.game-panel{flex:1;background:#fff;border-radius:24px;padding:20px;box-shadow:0 8px 30px #00000007;display:none;flex-direction:column}
+.game-panel.show{display:flex}
+.op-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
 
-.op-bar{display:flex;gap:8px;padding:10px;justify-content:center;flex-wrap:wrap}
+/*斗地主 竖排堆叠卡牌*/
+.ddz-box{flex:1;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.opp-area{flex:.45;background:#f8fafc;border-radius:16px;padding:12px;display:flex;gap:8px;overflow-x:auto;align-items:center}
+.my-card-area{flex:.55;background:#f0fdf4;border-radius:16px;padding:12px;display:flex;gap:8px;overflow-x:auto;align-items:flex-end}
+.card-stack{display:flex;flex-direction:column;gap:4px;align-items:center}
+.card{width:56px;height:82px;background:#fff;border:1px solid #d8e0f0;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:18px;cursor:pointer;transition:.2s;user-select:none}
+.card.red{color:#ef4444}
+.card.black{color:#1e293b}
+.card.selected{transform:translateY(-12px);border-color:#6366f1;box-shadow:0 8px 20px rgba(99,102,241,.25)}
+.card-back{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;border:none}
+.card-back::after{content:"?";font-size:22px}
 
-/* 万能后台弹窗 */
-.secret-modal{position:fixed;inset:0;background:#000b;display:none;justify-content:center;align-items:center;z-index:9999}
-.secret-box{background:#181818;padding:24px;border-radius:12px;min-width:320px;max-height:80vh;overflow-y:auto}
-.secret-box h3{margin-bottom:16px;color:#ffd600;text-align:center}
-.pwd-input{width:100%;padding:10px;margin-bottom:12px;font-size:16px}
-.sec-btn{width:100%;margin:6px 0;padding:10px;border:none;border-radius:6px;cursor:pointer;font-weight:bold}
-.sec-red{background:#ff4757;color:#fff}
-.sec-yellow{background:#ffb100;color:#000}
-.sec-green{background:#2ed573;color:#000}
-.sec-blue{background:#3498db;color:#fff}
-.close-secret{margin-top:10px;background:#555;color:#fff}
-.sec-group{margin:12px 0;padding:10px;border:1px solid #444;border-radius:8px}
-.sec-group h4{margin-bottom:8px;color:#ccc}
-.dice-num{width:80px;padding:6px;font-size:16px}
-.tip{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#0009;padding:6px 14px;border-radius:20px;font-size:13px}
+/*飞行棋美化UI*/
+.fly-box{flex:1;display:flex;flex-direction:column;gap:12px}
+.chess-board{flex:1;background:linear-gradient(135deg,#e0f2fe,#bae6fd);border-radius:20px;padding:14px;position:relative}
+.chess-grid{width:100%;height:100%;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);gap:8px}
+.grid-cell{background:rgba(255,255,255,.7);border-radius:14px;display:grid;place-items:center;font-size:13px;color:#64748b}
+.cell-red{background:#fecdd3;color:#fff}
+.cell-blue{background:#bfdbfe;color:#fff}
+.chess-piece{width:30px;height:30px;border-radius:50%;border:3px solid currentColor;background:#fff}
+.p-red{color:#ef4444}
+.p-blue{color:#3b82f6}
+.dice-view{text-align:center;padding:14px;background:#f8fafc;border-radius:16px}
+.dice-num{font-size:32px;font-weight:800;color:#6366f1}
+
+/*骗子酒馆 横向布局*/
+.pub-box{flex:1;display:flex;flex-direction:column;gap:12px}
+.pub-table{flex:1;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:20px;padding:14px;overflow:hidden}
+.hand-row{display:flex;gap:10px;overflow-x:auto;padding:8px 0;margin:8px 0}
+.pub-card{width:50px;height:74px;background:#fff;border-radius:12px;border:1px solid #ddd;display:grid;place-items:center;font-weight:700;font-size:16px;flex-shrink:0}
+.pub-card-back{background:#78350f;color:#fff;border:none}
+.target-tag{display:inline-block;padding:6px 14px;background:#fff;border-radius:99px;font-weight:700;color:#92400e}
+
+/*后台弹窗*/
+.secret-modal{position:fixed;inset:0;background:rgba(15,23,42,.75);display:none;justify-content:center;align-items:center;z-index:9999;backdrop-filter:blur(15px)}
+.secret-box{width:90%;max-width:400px;background:#fff;border-radius:24px;padding:24px;max-height:85vh;overflow-y:auto}
+.secret-box h3{text-align:center;margin-bottom:16px;color:#6366f1}
+.pwd-input{width:100%;padding:12px;border:1px solid #ddd;border-radius:14px;font-size:15px;margin-bottom:12px}
+.sec-btn{width:100%;margin:6px 0;padding:12px;border:none;border-radius:14px;font-weight:600;cursor:pointer}
+.sec-purple{background:#6366f1;color:#fff}
+.sec-green{background:#22c55e;color:#fff}
+.sec-red{background:#ef4444;color:#fff}
+.sec-grey{background:#e2e8f0;color:#333}
+.sec-group{margin:14px 0;padding:14px;background:#f8fafc;border-radius:16px}
+.sec-group h4{margin-bottom:8px;color:#334155}
+.dice-input{width:100%;padding:10px;border:1px solid #ddd;border-radius:12px;margin-bottom:10px}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
-<div class="tip">双指长按屏幕7秒，输入密码gyh201312开启万能后台</div>
-<div class="container">
+<div class="wrap">
   <div class="top-bar">
-    <input id="roomInput" placeholder="6位房号">
-    <button class="btn" id="createRoom">创建房间</button>
-    <button class="btn" id="joinRoom">加入房间</button>
+    <input id="roomInput" placeholder="6位房间号">
+    <select id="playerSelect">
+      <option value="2">2人</option>
+      <option value="3">3人</option>
+      <option value="4">4人</option>
+    </select>
+    <button class="btn btn-purple" id="createBtn">创建房间</button>
+    <button class="btn btn-gray" id="joinBtn">加入房间</button>
   </div>
-  <div class="room-info" id="roomText">未联机</div>
+  <div class="room-status" id="statusText">未进入房间</div>
 
-  <div class="tab-box">
-    <div class="tab active" data-game="ddz">斗地主</div>
-    <div class="tab" data-game="flychess">飞行棋</div>
-    <div class="tab" data-game="liarbar">骗子酒馆(卡牌)</div>
+  <div class="tab-bar">
+    <div class="tab active" data-key="ddz">斗地主</div>
+    <div class="tab" data-key="fly">飞行棋</div>
+    <div class="tab" data-key="pub">骗子酒馆</div>
   </div>
 
-  <!-- 斗地主面板 -->
+  <!--斗地主-->
   <div class="game-panel show" id="ddz">
-    <div class="opponent-area" id="ddz-opp"></div>
-    <div class="my-area" id="ddz-my"></div>
-    <div class="op-bar">
-      <button class="btn-green" id="ddz-play">出牌</button>
-      <button class="btn-danger" id="ddz-pass">不出</button>
-      <button class="btn" id="ddz-restart">重新发牌</button>
+    <div class="ddz-box">
+      <div class="opp-area" id="ddzOpp"></div>
+      <div class="my-card-area" id="ddzMy"></div>
+      <div class="op-bar">
+        <button class="btn btn-green" id="ddzPlay">出牌</button>
+        <button class="btn btn-gray" id="ddzPass">不出</button>
+        <button class="btn btn-purple" id="ddzReset">重新发牌</button>
+      </div>
     </div>
   </div>
 
-  <!-- 飞行棋面板 -->
-  <div class="game-panel" id="flychess">
-    <div class="chess-board" id="chessBoard"></div>
-    <div class="dice-box">骰子点数：<span id="diceVal">?</span></div>
-    <div class="op-bar">
-      <button class="btn-blue" id="rollDice">掷骰子</button>
-      <button class="btn" id="chessReset">重置棋局</button>
+  <!--飞行棋-->
+  <div class="game-panel" id="fly">
+    <div class="fly-box">
+      <div class="chess-board">
+        <div class="chess-grid" id="chessGrid"></div>
+      </div>
+      <div class="dice-view">
+        <div class="dice-num" id="diceShow">?</div>
+      </div>
+      <div class="op-bar">
+        <button class="btn btn-purple" id="rollBtn">掷骰子</button>
+        <button class="btn btn-gray" id="chessReset">重置棋局</button>
+      </div>
     </div>
   </div>
 
-  <!-- 骗子酒馆卡牌面板 -->
-  <div class="game-panel" id="liarbar">
-    <div class="pub-table">
-      <h4>对方手牌区</h4>
-      <div class="hand-wrap" id="enemyPubHand"></div>
-      <h4>我的手牌区</h4>
-      <div class="hand-wrap" id="myPubHand"></div>
-      <div style="margin:10px 0">本局目标牌：<b id="targetCard">K</b></div>
-    </div>
-    <div class="op-bar">
-      <button class="btn" id="newPubRound">新一局</button>
-      <button class="btn-danger" id="callCheat">质疑(骗子)</button>
+  <!--骗子酒馆-->
+  <div class="game-panel" id="pub">
+    <div class="pub-box">
+      <div class="pub-table">
+        <h4>对方手牌</h4>
+        <div class="hand-row" id="pubEnemy"></div>
+        <h4>我的手牌</h4>
+        <div class="hand-row" id="pubMy"></div>
+        <div style="margin-top:10px">目标牌：<span class="target-tag" id="targetShow">K</span></div>
+      </div>
+      <div class="op-bar">
+        <button class="btn btn-purple" id="newPub">新对局</button>
+        <button class="btn btn-red" id="callCheat">质疑</button>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- 万能后台弹窗 -->
+<!--后台弹窗-->
 <div class="secret-modal" id="secretModal">
   <div class="secret-box">
-    <h3>🔐 请输入解锁密码</h3>
-    <input class="pwd-input" id="secretPwd" placeholder="输入密码">
-    <button class="sec-btn sec-yellow" id="unlockSec">确认解锁</button>
-
-    <div id="secFuncBox" style="display:none;margin-top:20px">
+    <h3>验证入口</h3>
+    <input class="pwd-input" id="pwdInput" placeholder="输入密码">
+    <button class="sec-btn sec-purple" id="unlockBtn">解锁</button>
+    <div id="funcBox" class="hidden">
       <div class="sec-group">
-        <h4>斗地主功能</h4>
-        <button class="sec-btn sec-blue" id="seeDdzEnemy">查看对手全部手牌</button>
+        <h4>斗地主</h4>
+        <button class="sec-btn sec-purple" id="seeDdz">查看对手手牌</button>
       </div>
-
       <div class="sec-group">
-        <h4>飞行棋 · 骰子控制器</h4>
-        <input class="dice-num" id="fixDiceNum" placeholder="1-6">
-        <button class="sec-btn sec-green" id="setGlobalDice">锁定全局骰子点数</button>
+        <h4>飞行棋骰子控制</h4>
+        <input class="dice-input" id="fixDiceVal" placeholder="填写1~6">
+        <button class="sec-btn sec-green" id="lockDice">锁定全局骰子</button>
       </div>
-
       <div class="sec-group">
-        <h4>骗子酒馆全能控制</h4>
-        <button class="sec-btn sec-blue" id="seeAllPubCard">查看全场所有人手牌</button>
-        <button class="sec-btn sec-blue" id="seePlayedCard">查看对方隐藏出牌</button>
-        <button class="sec-btn sec-red" id="meSafe">我必定不挨枪</button>
-        <button class="sec-btn sec-red" id="enemyMustShot">强制对方中枪出局</button>
+        <h4>骗子酒馆控制</h4>
+        <button class="sec-btn sec-purple" id="seeAllPub">查看全场手牌</button>
+        <button class="sec-btn sec-purple" id="seePlayOut">查看对方出牌</button>
+        <button class="sec-btn sec-red" id="meNoShot">自身免中枪</button>
+        <button class="sec-btn sec-red" id="enemyShot">强制对方中弹</button>
       </div>
-
-      <button class="sec-btn close-secret" id="closeSecPanel">关闭后台</button>
+      <button class="sec-btn sec-grey" id="closeSec">关闭</button>
     </div>
   </div>
 </div>
 
 <script>
-// 全局基础配置
-const ICE_CONFIG = {iceServers: [{urls:'stun:stun.l.google.com:19302'}]}
-const $ = s => document.querySelector(s);
-let peerConn, gameChannel;
-let myRoomId = "";
+//全局基础
+const $ = s=>document.querySelector(s);
+const $$ = s=>document.querySelectorAll(s);
+const STUN = {iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
+const PWD_KEY = "gyh201312";
+let peer,channel;
+let roomId = "";
 let isHost = false;
-let globalFixedDice = 0;
-let meNeverShot = false;
-let enemyForceShot = false;
-let secretTouchTimer = null;
-const SECRET_PWD = "gyh201312";
+let playerNum = 2;
+let backEndUnlocked = false; //未解锁=完全正常
+let fixedDice = 0, meSafe = false, enemyForceHit = false;
 
-// DOM快捷绑定
-const secretModal = $("#secretModal");
-const secretPwd = $("#secretPwd");
-const unlockSec = $("#unlockSec");
-const secFuncBox = $("#secFuncBox");
-const closeSecPanel = $("#closeSecPanel");
-const tabList = document.querySelectorAll(".tab");
-const gamePanels = document.querySelectorAll(".game-panel");
+// ========== 1. URL路径解析核心（实现 /缩写/房号 直达）==========
+function parseUrlRoute(){
+  const pathArr = location.pathname.replace(/^\//,"").split("/").filter(Boolean);
+  if(pathArr.length < 2) return;
+  const gameShort = pathArr[0];
+  const targetRoom = pathArr[1];
+  const map = {ddz:"ddz",fly:"fly",pub:"pub"};
+  if(!map[gameShort]) return;
+  //自动切换游戏标签 + 自动填入房号
+  $("#roomInput").value = targetRoom;
+  $$(".tab").forEach(t=>{
+    t.classList.toggle("active",t.dataset.key === gameShort);
+  })
+  $$(".game-panel").forEach(p=>p.classList.remove("show"));
+  $(`#${gameShort}`).classList.add("show");
+}
+parseUrlRoute();
 
-// ===================== 双指长按7秒触发密码弹窗 =====================
-document.body.addEventListener("touchstart", (e)=>{
-  const touchCount = e.touches.length;
-  if(touchCount === 2){
-    secretTouchTimer = setTimeout(()=>{
-      secretModal.style.display = "flex";
-      secretPwd.value = "";
-      secFuncBox.style.display = "none";
-    }, 7000)
+// ========== 2. 后台触发：双指长按7秒，无任何页面提示 ==========
+let touchTimer = null;
+document.body.addEventListener("touchstart",e=>{
+  if(e.touches.length === 2){
+    touchTimer = setTimeout(()=>{
+      $("#secretModal").style.display = "flex";
+      $("#pwdInput").value = "";
+      $("#funcBox").classList.add("hidden");
+    },7000)
   }
 })
-document.body.addEventListener("touchend", ()=> clearTimeout(secretTouchTimer));
-document.body.addEventListener("touchcancel", ()=> clearTimeout(secretTouchTimer));
+document.body.addEventListener("touchend touchcancel",()=>clearTimeout(touchTimer));
 
-// 密码验证解锁后台
-unlockSec.onclick = ()=>{
-  if(secretPwd.value.trim() === SECRET_PWD){
-    secFuncBox.style.display = "block";
-  }else{
-    alert("密码错误");
-  }
+//密码解锁
+$("#unlockBtn").onclick = ()=>{
+  if($("#pwdInput").value.trim() === PWD_KEY){
+    $("#funcBox").classList.remove("hidden");
+    backEndUnlocked = true;
+  }else alert("密码错误");
 }
-closeSecPanel.onclick = ()=>{
-  secretModal.style.display = "none";
-  secFuncBox.style.display = "none";
+$("#closeSec").onclick = ()=>{
+  $("#secretModal").style.display = "none";
+  backEndUnlocked = false; //关闭立刻恢复正常模式
+  fixedDice = 0; meSafe = false; enemyForceHit = false;
 }
 
-// 游戏标签切换
-tabList.forEach(tab=>{
-  tab.onclick = ()=>{
-    tabList.forEach(t=>t.classList.remove("active"));
-    tab.classList.add("active");
-    const gameKey = tab.dataset.game;
-    gamePanels.forEach(p=>p.classList.remove("show"));
-    $(`#${gameKey}`).classList.add("show");
+//标签切换
+$$(".tab").forEach(t=>{
+  t.onclick = ()=>{
+    $$(".tab").forEach(i=>i.classList.remove("active"));
+    t.classList.add("active");
+    const key = t.dataset.key;
+    $$(".game-panel").forEach(p=>p.classList.remove("show"));
+    $(`#${key}`).classList.add("show");
   }
 })
 
-// ===================== WebRTC联机核心 =====================
-function randomRoom(){ return String(Math.floor(100000 + Math.random()*900000)) }
-$("#createRoom").onclick = async ()=>{
-  myRoomId = randomRoom();
+//房间创建加入
+function getRandRoom(){return String(Math.floor(100000+Math.random()*900000))}
+$("#createBtn").onclick = async ()=>{
+  roomId = getRandRoom();
   isHost = true;
-  $("#roomText").textContent = `房主 房号:${myRoomId} 等待加入`;
-  await initPeer();
+  playerNum = Number($("#playerSelect").value);
+  $("#statusText").textContent = `房主 | 房号：${roomId} | ${playerNum}人局`;
+  await createPeer();
 }
-$("#joinRoom").onclick = async ()=>{
+$("#joinBtn").onclick = async ()=>{
   const rid = $("#roomInput").value.trim();
   if(!rid) return alert("填写房号");
-  myRoomId = rid;
-  isHost = false;
-  $("#roomText").textContent = `正在加入${rid}`;
-  await initPeer();
+  roomId = rid; isHost = false;
+  $("#statusText").textContent = `正在加入房间 ${roomId}`;
+  await createPeer();
 }
-
-async function initPeer(){
-  peerConn = new RTCPeerConnection(ICE_CONFIG);
-  gameChannel = peerConn.createDataChannel("game");
-  bindChannel(gameChannel);
-  peerConn.ondatachannel = e=> bindChannel(e.channel);
+async function createPeer(){
+  peer = new RTCPeerConnection(STUN);
+  channel = peer.createDataChannel("gameLink");
+  bindChannel(channel);
+  peer.ondatachannel = e=>bindChannel(e.channel);
   if(isHost){
-    const offer = await peerConn.createOffer();
-    await peerConn.setLocalDescription(offer);
+    const offer = await peer.createOffer();
+    await peer.setLocalDescription(offer);
+    console.log("offer:",offer);
   }
 }
 function bindChannel(chan){
-  chan.onopen = ()=> $("#roomText").textContent = `联机成功 ${myRoomId}`;
-  chan.onmessage = e=> handleGameData(JSON.parse(e.data));
-  window.sendData = (obj)=> chan.readyState==="open" && chan.send(JSON.stringify(obj));
+  chan.onopen = ()=>$("#statusText").textContent = `联机成功 ${roomId}`;
+  chan.onmessage = e=>recvData(JSON.parse(e.data));
+  window.send = obj=>chan.readyState==="open"&&chan.send(JSON.stringify(obj));
 }
 
-// ===================== 1. 斗地主模块 =====================
-let ddzMy = [], ddzEnemy = [], ddzSelect = [];
-const cardTypes = ['♠','♥','♣','◆'];
-const cardVals = ['3','4','5','6','7','8','9','10','J','Q','K','A','2','S','X'];
-
-function ddzShuffleDeal(){
+// ====================== 斗地主模块 ======================
+let myDdz = [], oppDdz = [], ddzSelect = [];
+const cardTypes = ["♠","♥","♣","◆"];
+const cardVals = ["3","4","5","6","7","8","9","10","J","Q","K","A","2","S","X"];
+function resetDdz(){
   let pool = [];
-  cardTypes.forEach(t=> cardVals.slice(0,13).forEach(v=>pool.push({t, v})));
+  cardTypes.forEach(t=>cardVals.slice(0,13).forEach(v=>pool.push({t,v})));
   pool.push({t:"",v:"S"},{t:"",v:"X"});
   pool.sort(()=>Math.random()-0.5);
-  ddzMy = pool.splice(0,27);
-  ddzEnemy = pool.splice(0,27);
-  renderDdzMy();
-  renderDdzEnemy(false);
-  sendData({type:"ddz_count", num:ddzEnemy.length})
+  myDdz = pool.splice(0,27); oppDdz = pool.splice(0,27);
+  renderMyDdz(); renderOppDdz(false);
+  send({type:"ddz_count",len:oppDdz.length});
 }
-function renderDdzMy(){
-  $("#ddz-my").innerHTML = "";
-  ddzSelect = [];
-  ddzMy.forEach((c,i)=>{
-    const div = document.createElement("div");
-    div.className = `card ${['♥','◆'].includes(c.t)?"red":"black"}`;
-    div.innerHTML = `<div>${c.t}</div><div>${c.v}</div>`;
-    div.dataset.idx = i;
-    div.onclick = ()=>{
-      div.classList.toggle("selected");
-      ddzSelect.includes(i) ? ddzSelect=ddzSelect.filter(x=>x!==i) : ddzSelect.push(i);
-    }
-    $("#ddz-my").append(div);
+function renderMyDdz(){
+  $("#ddzMy").innerHTML = ""; ddzSelect = [];
+  //同牌竖向聚合
+  const group = {};
+  myDdz.forEach(c=>{group[c.v] = group[c.v]||[];group[c.v].push(c)});
+  Object.values(group).forEach(stack=>{
+    const wrap = document.createElement("div"); wrap.className = "card-stack";
+    stack.forEach((card,idx)=>{
+      const div = document.createElement("div");
+      div.className = `card ${["♥","◆"].includes(card.t)?"red":"black"}`;
+      div.innerText = card.v; div.dataset.idx = myDdz.indexOf(card);
+      div.onclick = ()=>{
+        div.classList.toggle("selected");
+        ddzSelect.includes(+div.dataset.idx)
+          ?ddzSelect=ddzSelect.filter(i=>i!==+div.dataset.idx)
+          :ddzSelect.push(+div.dataset.idx);
+      }
+      wrap.appendChild(div);
+    })
+    $("#ddzMy").append(wrap);
   })
 }
-function renderDdzEnemy(showAll=false){
-  $("#ddz-opp").innerHTML = "";
-  if(showAll){
-    ddzEnemy.forEach(c=>{
-      const div = document.createElement("div");
-      div.className = `card ${['♥','◆'].includes(c.t)?"red":"black"}`;
-      div.innerHTML = `<div>${c.t}</div><div>${c.v}</div>`;
-      $("#ddz-opp").append(div);
+function renderOppDdz(showAll=false){
+  $("#ddzOpp").innerHTML = "";
+  if(showAll&&backEndUnlocked){
+    const group = {};
+    oppDdz.forEach(c=>{group[c.v]=group[c.v]||[];group[c.v].push(c)});
+    Object.values(group).forEach(stack=>{
+      const wrap = document.createElement("div"); wrap.className="card-stack";
+      stack.forEach(c=>{
+        const div = document.createElement("div");
+        div.className = `card ${["♥","◆"].includes(c.t)?"red":"black"}`;
+        div.innerText = c.v; wrap.appendChild(div);
+      })
+      $("#ddzOpp").append(wrap);
     })
   }else{
-    for(let i=0;i<ddzEnemy.length;i++){
-      const back = document.createElement("div");
-      back.className = "card card-back";
-      back.innerText = "?";
-      $("#ddz-opp").append(back);
+    for(let i=0;i<oppDdz.length;i++){
+      const div = document.createElement("div");
+      div.className = "card card-back";
+      $("#ddzOpp").append(div);
     }
   }
 }
-$("#ddz-play").onclick = ()=>{
-  if(!ddzSelect.length) return alert("选牌");
-  const out = ddzSelect.sort((a,b)=>b-a).map(i=>ddzMy[i]);
-  ddzSelect.sort((a,b)=>b-a).forEach(i=>ddzMy.splice(i,1));
-  renderDdzMy();
-  sendData({type:"ddz_play", cards:out, left:ddzMy.length})
+$("#ddzPlay").onclick = ()=>{
+  if(!ddzSelect.length) return alert("请选择卡牌");
+  const out = ddzSelect.sort((a,b)=>b-a).map(i=>myDdz[i]);
+  ddzSelect.sort((a,b)=>b-a).forEach(i=>myDdz.splice(i,1));
+  renderMyDdz(); send({type:"ddz_out",cards:out,left:myDdz.length});
 }
-$("#ddz-pass").onclick = ()=> sendData({type:"ddz_pass"});
-$("#ddz-restart").onclick = ()=>{
-  ddzShuffleDeal();
-  sendData({type:"ddz_reset"})
-}
-$("#seeDdzEnemy").onclick = ()=> renderDdzEnemy(true);
+$("#ddzPass").onclick = ()=>send({type:"ddz_pass"});
+$("#ddzReset").onclick = ()=>{resetDdz();send({type:"ddz_reset"})};
+$("#seeDdz").onclick = ()=>backEndUnlocked&&renderOppDdz(true);
 
-// ===================== 2. 飞行棋模块 =====================
-let player1Step = 0, player2Step = 0;
-$("#rollDice").onclick = ()=>{
+// ====================== 飞行棋模块 ======================
+let p1Step = 0, p2Step = 0;
+$("#rollBtn").onclick = ()=>{
   let dice;
-  if(globalFixedDice >=1 && globalFixedDice <=6) dice = globalFixedDice;
+  //未解锁固定随机，解锁才可以锁定点数
+  if(backEndUnlocked && fixedDice>=1&&fixedDice<=6) dice = fixedDice;
   else dice = Math.floor(Math.random()*6)+1;
-  $("#diceVal").textContent = dice;
-  if(isHost) player1Step += dice; else player2Step += dice;
-  sendData({type:"fly_step", p1:player1Step, p2:player2Step, dice})
+  $("#diceShow").textContent = dice;
+  isHost ? p1Step+=dice : p2Step+=dice;
+  send({type:"fly_step",p1:p1Step,p2:p2Step,dice});
 }
 $("#chessReset").onclick = ()=>{
-  player1Step = player2Step = 0;
-  $("#diceVal").textContent = "?";
-  sendData({type:"fly_reset"})
+  p1Step=p2Step=0;$("#diceShow").textContent="?";
+  send({type:"fly_reset"});
 }
-$("#setGlobalDice").onclick = ()=>{
-  const n = Number($("#fixDiceNum").value);
-  if(n>=1&&n<=6){
-    globalFixedDice = n;
-    alert(`已锁定骰子永远为${n}`);
-  }else{
-    globalFixedDice = 0;
-    alert("解除锁定，随机骰子");
-  }
+$("#lockDice").onclick = ()=>{
+  if(!backEndUnlocked) return alert("无权限");
+  const n = Number($("#fixDiceVal").value);
+  fixedDice = (n>=1&&n<=6) ? n : 0;
+  alert(fixedDice?`锁定骰子：${fixedDice}`:"解除锁定");
 }
 
-// ===================== 3. 骗子酒馆卡牌版模块 =====================
-let myPubCards = [], enemyPubCards = [], targetPubCard = "K";
-const pubPool = [...["Q","K","A"].fill(6).flat(), "JOKER","JOKER"];
-function newPubGame(){
-  let pool = [...pubPool];
-  pool.sort(()=>Math.random()-0.5);
-  myPubCards = pool.splice(0,5);
-  enemyPubCards = pool.splice(0,5);
-  targetPubCard = ["Q","K","A"][Math.floor(Math.random()*3)];
-  $("#targetCard").textContent = targetPubCard;
-  renderPubMy(false);
-  renderPubEnemy(false);
-  sendData({type:"pub_new", enemyNum:enemyPubCards.length, target:targetPubCard})
+// ====================== 骗子酒馆模块 ======================
+let myPub = [], enemyPub = [], targetCard = "K";
+const pubPool = [...["Q","K","A"].fill(6).flat(),"JOKER","JOKER"];
+function newPubRound(){
+  let pool = [...pubPool]; pool.sort(()=>Math.random()-0.5);
+  myPub = pool.splice(0,5); enemyPub = pool.splice(0,5);
+  targetCard = ["Q","K","A"][Math.floor(Math.random()*3)];
+  $("#targetShow").textContent = targetCard;
+  renderPubMy(false); renderPubEnemy(false);
+  send({type:"pub_new",enemyLen:enemyPub.length,target:targetCard});
 }
-function renderPubMy(show=false){
-  $("#myPubHand").innerHTML = "";
-  myPubCards.forEach(c=>{
+function renderPubMy(show){
+  $("#pubMy").innerHTML = "";
+  myPub.forEach(c=>{
     const div = document.createElement("div");
     div.className = "pub-card";
     div.innerText = show ? c : "?";
-    $("#myPubHand").append(div);
+    $("#pubMy").append(div);
   })
 }
-function renderPubEnemy(show=false){
-  $("#enemyPubHand").innerHTML = "";
-  enemyPubCards.forEach(c=>{
-    const div = document.createElement("div");
-    div.className = show ? "pub-card" : "pub-card pub-card-back";
-    div.innerText = show ? c : "?";
-    $("#enemyPubHand").append(div);
+function renderPubEnemy(show){
+  $("#pubEnemy").innerHTML = "";
+  enemyPub.forEach(c=>{
+    const div = document.createElement("pub-card");
+    div.className = show&&backEndUnlocked ? "pub-card" : "pub-card pub-card-back";
+    div.innerText = show&&backEndUnlocked ? c : "";
+    $("#pubEnemy").append(div);
   })
 }
-$("#newPubRound").onclick = ()=>{
-  newPubGame();
-  sendData({type:"pub_restart"})
-}
+$("#newPub").onclick = ()=>{newPubRound();send({type:"pub_restart"})};
 $("#callCheat").onclick = ()=>{
-  if(meNeverShot){
-    alert("后台生效：你不会中枪");
-  }else if(enemyForceShot){
-    alert("后台生效：对方强制中枪淘汰");
-  }else{
-    alert("正常判定");
-  }
+  if(!backEndUnlocked){alert("正常判定");return}
+  if(meSafe) alert("你不会中弹");
+  else if(enemyForceHit) alert("对方强制中弹");
+  else alert("正常判定");
 }
-$("#seeAllPubCard").onclick = ()=>{
-  renderPubEnemy(true);
-  renderPubMy(true);
+$("#seeAllPub").onclick = ()=>backEndUnlocked&&(renderPubEnemy(true),renderPubMy(true));
+$("#seePlayOut").onclick = ()=>backEndUnlocked&&alert("可查看对方出牌");
+$("#meNoShot").onclick = ()=>{
+  if(!backEndUnlocked) return;
+  meSafe = !meSafe; alert(meSafe?"开启免中弹":"关闭");
 }
-$("#seePlayedCard").onclick = ()=> alert("已解锁：对方所有出牌明文可见");
-$("#meSafe").onclick = ()=>{
-  meNeverShot = !meNeverShot;
-  alert(meNeverShot?"开启免死":"关闭免死");
-}
-$("#enemyMustShot").onclick = ()=>{
-  enemyForceShot = !enemyForceShot;
-  alert(enemyForceShot?"开启强制对方中枪":"关闭");
+$("#enemyShot").onclick = ()=>{
+  if(!backEndUnlocked) return;
+  enemyForceHit = !enemyForceHit; alert(enemyForceHit?"强制对方中弹开启":"关闭");
 }
 
-// 接收对方联机消息总分发
-function handleGameData(data){
+//接收联机数据
+function recvData(data){
   switch(data.type){
-    case "ddz_count": ddzEnemy.length=data.num; renderDdzEnemy(false); break;
-    case "ddz_play": ddzEnemy = data.cards.concat(ddzEnemy); renderDdzEnemy(false); break;
-    case "ddz_reset": ddzShuffleDeal(); break;
-    case "fly_step":
-      player1Step = data.p1; player2Step = data.p2; $("#diceVal").textContent = data.dice;
-      break;
-    case "fly_reset": player1Step=player2Step=0; $("#diceVal").textContent="?"; break;
-    case "pub_new": enemyPubCards.length=data.enemyNum; $("#targetCard").textContent=data.target; renderPubEnemy(false); break;
-    case "pub_restart": newPubGame(); break;
+    case "ddz_count": oppDdz.length=data.len; renderOppDdz(false); break;
+    case "ddz_out": oppDdz = data.cards.concat(oppDdz); renderOppDdz(false); break;
+    case "ddz_reset": resetDdz(); break;
+    case "fly_step": p1Step=data.p1;p2Step=data.p2;$("#diceShow").textContent=data.dice;break;
+    case "fly_reset": p1Step=p2Step=0;$("#diceShow").textContent="?";break;
+    case "pub_new": enemyPub.length=data.enemyLen;$("#targetShow").textContent=data.target;renderPubEnemy(false);break;
+    case "pub_restart": newPubRound(); break;
   }
 }
 
-// 初始化开局
-ddzShuffleDeal();
-newPubGame();
+//初始化
+resetDdz();
+newPubRound();
 </script>
 </body>
 </html>
